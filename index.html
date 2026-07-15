@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamHub</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f4f5f7; color: #172b4d; line-height: 1.5; padding: 24px;
+    }
+    .app { max-width: 800px; margin: 0 auto; }
+    h1 { font-size: 24px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+
+    .toolbar { display: flex; gap: 12px; margin-bottom: 16px; align-items: center; }
+    #searchInput {
+      flex: 1; padding: 10px 14px; border: 2px solid #dfe1e6; border-radius: 6px;
+      font-size: 14px; outline: none; transition: border-color .15s;
+    }
+    #searchInput:focus { border-color: #4c9aff; }
+    .btn {
+      padding: 10px 20px; border: none; border-radius: 6px; font-size: 14px;
+      cursor: pointer; font-weight: 500; transition: background .15s;
+    }
+    .btn-primary { background: #0052cc; color: #fff; }
+    .btn-primary:hover { background: #0065ff; }
+    .btn-secondary { background: #ebecf0; color: #172b4d; }
+    .btn-secondary:hover { background: #dfe1e6; }
+    .btn-danger { background: #de350b; color: #fff; }
+    .btn-danger:hover { background: #ff5630; }
+    .btn-sm { padding: 6px 14px; font-size: 13px; }
+
+    .project-list { list-style: none; }
+    .project-item {
+      background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 10px;
+      cursor: pointer; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 1px 1px rgba(9,30,66,.13); transition: box-shadow .15s;
+    }
+    .project-item:hover { box-shadow: 0 2px 4px rgba(9,30,66,.2); }
+    .project-name { flex: 1; font-weight: 600; font-size: 15px; }
+
+    .status-badge {
+      padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .3px;
+    }
+    .status-active { background: #e3fcef; color: #006644; }
+    .status-on-hold { background: #fff8e1; color: #b8860b; }
+    .status-done { background: #e6e9ff; color: #253858; }
+    .status-idea { background: #f4f5f7; color: #5e6c84; }
+
+    .empty-state {
+      text-align: center; padding: 48px 24px; color: #5e6c84; font-size: 15px;
+    }
+
+    .panel {
+      background: #fff; border-radius: 8px; padding: 24px; margin-bottom: 16px;
+      box-shadow: 0 1px 1px rgba(9,30,66,.13);
+    }
+    .panel-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .panel-header h2 { flex: 1; font-size: 20px; }
+
+    .detail-field { margin-bottom: 16px; }
+    .detail-label { font-size: 12px; color: #5e6c84; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+    .detail-value { font-size: 15px; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .detail-tag {
+      background: #f4f5f7; padding: 3px 10px; border-radius: 12px; font-size: 13px;
+    }
+    .team-table { width: 100%; border-collapse: collapse; }
+    .team-table th, .team-table td {
+      text-align: left; padding: 8px 12px; border-bottom: 1px solid #ebecf0;
+      font-size: 14px;
+    }
+    .team-table th { color: #5e6c84; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
+
+    .form-field { margin-bottom: 16px; }
+    .form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #172b4d; }
+    .form-field input, .form-field textarea, .form-field select {
+      width: 100%; padding: 10px 12px; border: 2px solid #dfe1e6; border-radius: 6px;
+      font-size: 14px; font-family: inherit; outline: none; transition: border-color .15s;
+    }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus {
+      border-color: #4c9aff;
+    }
+    .form-field textarea { resize: vertical; min-height: 60px; }
+    .form-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .form-row input { flex: 1; }
+    .form-error { color: #de350b; font-size: 13px; margin-top: 4px; }
+    .form-buttons { display: flex; gap: 8px; margin-top: 20px; }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <h1>TeamHub</h1>
+
+    <div id="listView">
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search projects by name or technology...">
+        <button class="btn btn-primary" id="addBtn">Add Project</button>
+      </div>
+      <ul class="project-list" id="projectList"></ul>
+    </div>
+
+    <div id="detailView" class="panel hidden">
+      <div class="panel-header">
+        <h2 id="detailName"></h2>
+        <button class="btn btn-secondary btn-sm" id="editBtn">Edit</button>
+        <button class="btn btn-secondary btn-sm" id="closeDetailBtn">Close</button>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Status</div>
+        <div class="detail-value" id="detailStatus"></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Business Case</div>
+        <div class="detail-value" id="detailBusinessCase"></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Tech Stack</div>
+        <div class="detail-value detail-tags" id="detailTechStack"></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Team</div>
+        <div id="detailTeam"></div>
+      </div>
+    </div>
+
+    <div id="formView" class="panel hidden">
+      <h2 id="formTitle">Add Project</h2>
+      <div class="form-field">
+        <label for="formName">Name *</label>
+        <input type="text" id="formName">
+      </div>
+      <div class="form-field">
+        <label for="formBusinessCase">Business Case</label>
+        <textarea id="formBusinessCase"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="formStatus">Status *</label>
+        <select id="formStatus">
+          <option value="idea">Idea</option>
+          <option value="active">Active</option>
+          <option value="on hold">On Hold</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="formTechStack">Tech Stack (comma-separated)</label>
+        <input type="text" id="formTechStack" placeholder="e.g. React, Node.js, Kafka">
+      </div>
+      <div class="form-field">
+        <label>Team Members</label>
+        <div id="teamMembersContainer">
+          <div class="form-row">
+            <input type="text" class="member-name" placeholder="Name">
+            <input type="text" class="member-role" placeholder="Role">
+            <button class="btn btn-danger btn-sm remove-member-btn" type="button">&times;</button>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="addMemberBtn" type="button" style="margin-top:6px;">+ Add Member</button>
+      </div>
+      <div class="form-error" id="formError"></div>
+      <div class="form-buttons">
+        <button class="btn btn-primary" id="formSubmitBtn">Save</button>
+        <button class="btn btn-secondary" id="formCancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let projects = [];
+    let currentProjectId = null;
+    let editingId = null;
+
+    const listView = document.getElementById('listView');
+    const detailView = document.getElementById('detailView');
+    const formView = document.getElementById('formView');
+    const projectList = document.getElementById('projectList');
+    const searchInput = document.getElementById('searchInput');
+
+    async function fetchProjects() {
+      const res = await fetch('/api/projects');
+      const data = await res.json();
+      projects = data.projects;
+    }
+
+    function statusBadge(status) {
+      const cls = 'status-' + status.replace(/\s+/g, '-');
+      return `<span class="status-badge ${cls}">${status}</span>`;
+    }
+
+    function renderList(filtered) {
+      const items = filtered || projects;
+
+      if (projects.length === 0) {
+        projectList.innerHTML = '<div class="empty-state">No projects yet — add one!</div>';
+        return;
+      }
+
+      if (items.length === 0) {
+        projectList.innerHTML = '<div class="empty-state">No projects match your search</div>';
+        return;
+      }
+
+      projectList.innerHTML = items.map(p => `
+        <li class="project-item" data-id="${p.id}">
+          <span class="project-name">${escapeHtml(p.name)}</span>
+          ${statusBadge(p.status)}
+        </li>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.toLowerCase().trim();
+      if (!q) {
+        renderList();
+        return;
+      }
+      const filtered = projects.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        (p.techStack || []).some(t => t.toLowerCase().includes(q)) ||
+        (p.team || []).some(m => m.name.toLowerCase().includes(q))
+      );
+      renderList(filtered);
+    });
+
+    projectList.addEventListener('click', (e) => {
+      const li = e.target.closest('.project-item');
+      if (li) showDetail(li.dataset.id);
+    });
+
+    function showDetail(id) {
+      currentProjectId = id;
+      const p = projects.find(pr => pr.id === id);
+      if (!p) return;
+
+      document.getElementById('detailName').innerHTML = `${escapeHtml(p.name)} ${statusBadge(p.status)}`;
+
+      const statusEl = document.getElementById('detailStatus');
+      statusEl.innerHTML = statusBadge(p.status);
+
+      document.getElementById('detailBusinessCase').textContent =
+        p.businessCase || '(no description)';
+
+      const techEl = document.getElementById('detailTechStack');
+      if (p.techStack && p.techStack.length > 0) {
+        techEl.innerHTML = p.techStack.map(t => `<span class="detail-tag">${escapeHtml(t)}</span>`).join('');
+      } else {
+        techEl.innerHTML = '<span class="detail-tag">(none listed)</span>';
+      }
+
+      const teamEl = document.getElementById('detailTeam');
+      if (p.team && p.team.length > 0) {
+        let html = '<table class="team-table"><thead><tr><th>Name</th><th>Role</th></tr></thead><tbody>';
+        html += p.team.map(m => `<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.role)}</td></tr>`).join('');
+        html += '</tbody></table>';
+        teamEl.innerHTML = html;
+      } else {
+        teamEl.innerHTML = '<span style="color:#5e6c84;">(no team members)</span>';
+      }
+
+      listView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+      formView.classList.add('hidden');
+    }
+
+    document.getElementById('closeDetailBtn').addEventListener('click', () => {
+      currentProjectId = null;
+      detailView.classList.add('hidden');
+      listView.classList.remove('hidden');
+    });
+
+    document.getElementById('editBtn').addEventListener('click', () => {
+      if (currentProjectId) startEdit(currentProjectId);
+    });
+
+    document.getElementById('addBtn').addEventListener('click', startAdd);
+    document.getElementById('formCancelBtn').addEventListener('click', cancelForm);
+
+    function startAdd() {
+      editingId = null;
+      document.getElementById('formTitle').textContent = 'Add Project';
+      document.getElementById('formName').value = '';
+      document.getElementById('formBusinessCase').value = '';
+      document.getElementById('formStatus').value = 'idea';
+      document.getElementById('formTechStack').value = '';
+      document.getElementById('formError').textContent = '';
+      resetTeamMembers();
+      listView.classList.add('hidden');
+      detailView.classList.add('hidden');
+      formView.classList.remove('hidden');
+    }
+
+    function startEdit(id) {
+      editingId = id;
+      const p = projects.find(pr => pr.id === id);
+      if (!p) return;
+
+      document.getElementById('formTitle').textContent = 'Edit Project';
+      document.getElementById('formName').value = p.name;
+      document.getElementById('formBusinessCase').value = p.businessCase || '';
+      document.getElementById('formStatus').value = p.status;
+      document.getElementById('formTechStack').value = (p.techStack || []).join(', ');
+      document.getElementById('formError').textContent = '';
+
+      const container = document.getElementById('teamMembersContainer');
+      container.innerHTML = '';
+      if (p.team && p.team.length > 0) {
+        p.team.forEach(m => addTeamMemberRow(m.name, m.role));
+      } else {
+        addTeamMemberRow('', '');
+      }
+
+      listView.classList.add('hidden');
+      detailView.classList.add('hidden');
+      formView.classList.remove('hidden');
+    }
+
+    function cancelForm() {
+      if (editingId) {
+        showDetail(editingId);
+      } else {
+        detailView.classList.add('hidden');
+        formView.classList.add('hidden');
+        listView.classList.remove('hidden');
+      }
+      editingId = null;
+    }
+
+    function resetTeamMembers() {
+      const container = document.getElementById('teamMembersContainer');
+      container.innerHTML = '';
+      addTeamMemberRow('', '');
+    }
+
+    function addTeamMemberRow(name, role) {
+      const container = document.getElementById('teamMembersContainer');
+      const row = document.createElement('div');
+      row.className = 'form-row';
+      row.innerHTML = `
+        <input type="text" class="member-name" placeholder="Name" value="${escapeHtml(name || '')}">
+        <input type="text" class="member-role" placeholder="Role" value="${escapeHtml(role || '')}">
+        <button class="btn btn-danger btn-sm remove-member-btn" type="button">&times;</button>
+      `;
+      container.appendChild(row);
+    }
+
+    document.getElementById('addMemberBtn').addEventListener('click', () => addTeamMemberRow('', ''));
+
+    document.getElementById('teamMembersContainer').addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove-member-btn')) {
+        const rows = document.querySelectorAll('#teamMembersContainer .form-row');
+        if (rows.length > 1) {
+          e.target.closest('.form-row').remove();
+        }
+      }
+    });
+
+    document.getElementById('formSubmitBtn').addEventListener('click', submitForm);
+
+    function getFormData() {
+      const name = document.getElementById('formName').value.trim();
+      const businessCase = document.getElementById('formBusinessCase').value.trim();
+      const status = document.getElementById('formStatus').value;
+      const techStack = document.getElementById('formTechStack').value
+        .split(',')
+        .map(t => t.trim())
+        .filter(t => t.length > 0);
+
+      const memberRows = document.querySelectorAll('#teamMembersContainer .form-row');
+      const team = [];
+      memberRows.forEach(row => {
+        const n = row.querySelector('.member-name').value.trim();
+        const r = row.querySelector('.member-role').value.trim();
+        if (n && r) team.push({ name: n, role: r });
+      });
+
+      return { name, businessCase: businessCase || null, status, techStack, team };
+    }
+
+    async function submitForm() {
+      const data = getFormData();
+      const errorEl = document.getElementById('formError');
+      errorEl.textContent = '';
+
+      if (!data.name) { errorEl.textContent = 'Name is required'; return; }
+      const validStatuses = ['idea', 'active', 'on hold', 'done'];
+      if (!validStatuses.includes(data.status)) { errorEl.textContent = 'Invalid status'; return; }
+
+      const isEdit = editingId !== null;
+      const url = isEdit ? `/api/projects/${editingId}` : '/api/projects';
+      const method = isEdit ? 'PUT' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+
+        if (!res.ok) {
+          errorEl.textContent = result.error || 'An error occurred';
+          return;
+        }
+
+        await fetchProjects();
+        renderList();
+
+        if (isEdit) {
+          showDetail(editingId);
+        } else {
+          detailView.classList.add('hidden');
+          formView.classList.add('hidden');
+          listView.classList.remove('hidden');
+        }
+        editingId = null;
+      } catch {
+        errorEl.textContent = 'Failed to save project';
+      }
+    }
+
+    async function init() {
+      await fetchProjects();
+      renderList();
+    }
+
+    init();
+  </script>
+</body>
+</html>

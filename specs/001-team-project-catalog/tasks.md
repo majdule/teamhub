@@ -28,10 +28,10 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create `package.json` with `express` as the only dependency and `npm start` script pointing to `server.js`
-- [ ] T002 [P] Create empty `data/` directory with a `.gitkeep` file
-- [ ] T003 Create minimal `server.js` that starts an Express app listening on port 3000
-- [ ] T004 Create minimal `index.html` with `<html>`, `<head>`, and `<body>` tags and a `<title>` of "TeamHub"
+- [x] T001 Create `package.json` with `express` as the only dependency and `npm start` script pointing to `server.js`
+- [x] T002 [P] Create empty `data/` directory with a `.gitkeep` file
+- [x] T003 Create minimal `server.js` that starts an Express app listening on port 3000
+- [x] T004 Create minimal `index.html` with `<html>`, `<head>`, and `<body>` tags and a `<title>` of "TeamHub"
 
 ---
 
@@ -41,12 +41,12 @@
 
 **CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 In `server.js`, add Express JSON body parser and static file serving from repository root
-- [ ] T006 In `server.js`, implement a `loadProjects()` function that reads and parses `data/projects.json` (returns empty array if file missing or corrupt)
-- [ ] T007 In `server.js`, implement a `saveProjects(projects)` function that writes the projects array to `data/projects.json`
-- [ ] T008 In `server.js`, implement a `seedIfEmpty()` function that creates `data/projects.json` with the 5 seed projects from `data-model.md` when the file does not exist
-- [ ] T009 In `server.js`, implement `GET /api/projects` endpoint that returns `{ "projects": [...] }`
-- [ ] T010 In `server.js`, add error handling middleware that catches exceptions and returns `{ "error": "message" }` with status 500
+- [x] T005 In `server.js`, add Express JSON body parser and static file serving from repository root
+- [x] T006 In `server.js`, implement a `loadProjects()` function that reads and parses `data/projects.json` (returns empty array if file missing or corrupt)
+- [x] T007 In `server.js`, implement a `saveProjects(projects)` function that writes the projects array to `data/projects.json`
+- [x] T008 In `server.js`, implement a `seedIfEmpty()` function that creates `data/projects.json` with the 5 seed projects from `data-model.md` when the file does not exist
+- [x] T009 In `server.js`, implement `GET /api/projects` endpoint that returns `{ "projects": [...] }`
+- [x] T010 In `server.js`, add error handling middleware that catches exceptions and returns `{ "error": "message" }` with status 500
 
 **Checkpoint**: Foundation ready — server starts, serves static files, returns seeded projects from the API.
 
@@ -58,11 +58,11 @@
 
 **Independent Test**: Open `http://localhost:3000`, confirm 5 seeded projects appear. Type "Kafka" in the search box — only "Checkout Redesign" should remain. Clear the box — all projects return. Type a nonsense term — "No projects match" message appears.
 
-- [ ] T011 [US1] In `index.html`, fetch projects from `GET /api/projects` on page load and store them in a JavaScript array
-- [ ] T012 [US1] In `index.html`, render the list of projects showing each project's name and status as clickable entries
-- [ ] T013 [US1] In `index.html`, add a search text input above the project list that filters the displayed projects by name or tech stack (case-insensitive match on each keystroke)
-- [ ] T014 [US1] In `index.html`, display a "No projects match your search" message when the filtered list is empty
-- [ ] T015 [US1] In `index.html`, show a "No projects yet — add one!" message when the projects array is empty (no data file)
+- [x] T011 [US1] In `index.html`, fetch projects from `GET /api/projects` on page load and store them in a JavaScript array
+- [x] T012 [US1] In `index.html`, render the list of projects showing each project's name and status as clickable entries
+- [x] T013 [US1] In `index.html`, add a search text input above the project list that filters the displayed projects by name or tech stack (case-insensitive match on each keystroke)
+- [x] T014 [US1] In `index.html`, display a "No projects match your search" message when the filtered list is empty
+- [x] T015 [US1] In `index.html`, show a "No projects yet — add one!" message when the projects array is empty (no data file)
 
 **Checkpoint**: US1 complete — list renders, search filters in real time, empty states handled.
 
@@ -74,10 +74,10 @@
 
 **Independent Test**: Click any project in the list. A detail view opens showing all fields. Click close/back — returns to the project list.
 
-- [ ] T016 [P] [US2] In `index.html`, add a detail view panel (hidden by default) that displays all project fields: name, businessCase, status, techStack as a list, team members with name and role
-- [ ] T017 [US2] In `index.html`, add click handler on project list items that populates the detail view with that project's data and shows it
-- [ ] T018 [US2] In `index.html`, add a close/back button in the detail view that hides it and returns to the full project list
-- [ ] T019 [US2] In `index.html`, handle empty fields gracefully — show "(none listed)" for empty techStack, "(no team members)" for empty team, and "(no description)" for empty businessCase
+- [x] T016 [P] [US2] In `index.html`, add a detail view panel (hidden by default) that displays all project fields: name, businessCase, status, techStack as a list, team members with name and role
+- [x] T017 [US2] In `index.html`, add click handler on project list items that populates the detail view with that project's data and shows it
+- [x] T018 [US2] In `index.html`, add a close/back button in the detail view that hides it and returns to the full project list
+- [x] T019 [US2] In `index.html`, handle empty fields gracefully — show "(none listed)" for empty techStack, "(no team members)" for empty team, and "(no description)" for empty businessCase
 
 **Checkpoint**: US2 complete — clicking a project shows details, closing returns to list.
 
@@ -91,15 +91,15 @@
 
 ### Backend
 
-- [ ] T020 [US3] In `server.js`, implement `POST /api/projects` endpoint that validates required fields (name, status), generates a UUID `id`, creates the project, saves via `saveProjects()`, and returns the new project with status 201
-- [ ] T021 [US3] In `server.js`, implement validation: name must be non-empty, status must be one of `idea/active/on hold/done`, return 400 with `{ "error": "..." }` on failure
+- [x] T020 [US3] In `server.js`, implement `POST /api/projects` endpoint that validates required fields (name, status), generates a UUID `id`, creates the project, saves via `saveProjects()`, and returns the new project with status 201
+- [x] T021 [US3] In `server.js`, implement validation: name must be non-empty, status must be one of `idea/active/on hold/done`, return 400 with `{ "error": "..." }` on failure
 
 ### Frontend
 
-- [ ] T022 [US3] In `index.html`, add an "Add Project" button visible in the list view
-- [ ] T023 [US3] In `index.html`, create an add-project form with fields: name (text, required), businessCase (textarea, optional), status (select with 4 options, required), techStack (text input for comma-separated tags, optional), team members (dynamic list of name+role pairs, optional)
-- [ ] T024 [US3] In `index.html`, implement form submission that POSTs to `/api/projects`, validates on the client side before submitting, shows server errors, and on success re-fetches the project list and shows it
-- [ ] T025 [US3] In `index.html`, implement a Cancel button on the form that returns to the project list without saving
+- [x] T022 [US3] In `index.html`, add an "Add Project" button visible in the list view
+- [x] T023 [US3] In `index.html`, create an add-project form with fields: name (text, required), businessCase (textarea, optional), status (select with 4 options, required), techStack (text input for comma-separated tags, optional), team members (dynamic list of name+role pairs, optional)
+- [x] T024 [US3] In `index.html`, implement form submission that POSTs to `/api/projects`, validates on the client side before submitting, shows server errors, and on success re-fetches the project list and shows it
+- [x] T025 [US3] In `index.html`, implement a Cancel button on the form that returns to the project list without saving
 
 **Checkpoint**: US3 complete — new projects can be added, validated, and persisted.
 
@@ -113,15 +113,15 @@
 
 ### Backend
 
-- [ ] T026 [US4] In `server.js`, implement `PUT /api/projects/:id` endpoint that finds the project by ID, replaces it with the request body (same validation as POST), saves, and returns the updated project
-- [ ] T027 [US4] In `server.js`, return 404 `{ "error": "Project not found" }` when the project ID does not exist
+- [x] T026 [US4] In `server.js`, implement `PUT /api/projects/:id` endpoint that finds the project by ID, replaces it with the request body (same validation as POST), saves, and returns the updated project
+- [x] T027 [US4] In `server.js`, return 404 `{ "error": "Project not found" }` when the project ID does not exist
 
 ### Frontend
 
-- [ ] T028 [US4] In `index.html`, add an "Edit" button in the detail view
-- [ ] T029 [US4] In `index.html`, create an edit-project form (reuse the same form UI as add) that is pre-filled with the project's current data
-- [ ] T030 [US4] In `index.html`, implement form submission that PUTs to `/api/projects/:id`, validates client-side, shows server errors, and on success re-fetches the list and shows the updated project's detail view
-- [ ] T031 [US4] In `index.html`, implement a Cancel button on the edit form that returns to the detail view without saving
+- [x] T028 [US4] In `index.html`, add an "Edit" button in the detail view
+- [x] T029 [US4] In `index.html`, create an edit-project form (reuse the same form UI as add) that is pre-filled with the project's current data
+- [x] T030 [US4] In `index.html`, implement form submission that PUTs to `/api/projects/:id`, validates client-side, shows server errors, and on success re-fetches the list and shows the updated project's detail view
+- [x] T031 [US4] In `index.html`, implement a Cancel button on the edit form that returns to the detail view without saving
 
 **Checkpoint**: US4 complete — projects can be edited, validated, and persisted.
 
@@ -131,10 +131,10 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T032 In `index.html`, add CSS styling for a clean, readable layout: list view, detail view, and form should look professional with consistent spacing and typography
-- [ ] T033 In `index.html`, add visual status badges (colored labels) for the four status values: idea (gray), active (green), on hold (orange), done (blue)
-- [ ] T034 In `server.js`, add graceful handling for corrupt JSON in `data/projects.json` — log the error and reset to seeded data on next startup
-- [ ] T035 Run `npm start` and validate all scenarios from `quickstart.md` pass
+- [x] T032 In `index.html`, add CSS styling for a clean, readable layout: list view, detail view, and form should look professional with consistent spacing and typography
+- [x] T033 In `index.html`, add visual status badges (colored labels) for the four status values: idea (gray), active (green), on hold (orange), done (blue)
+- [x] T034 In `server.js`, add graceful handling for corrupt JSON in `data/projects.json` — log the error and reset to seeded data on next startup
+- [x] T035 Run `npm start` and validate all scenarios from `quickstart.md` pass
 
 ---
 
