@@ -1,0 +1,44 @@
+{
+  "people": [
+    {
+      "id": "1002f61c-aa0b-4d6b-8ce0-07ce7130c04d",
+      "name": "Ana Silva",
+      "avatarColor": "#e34c26"
+    },
+    {
+      "id": "82651517-aa66-4cc6-8a2e-bd87966390aa",
+      "name": "Bob Chen",
+      "avatarColor": "#264de4"
+    },
+    {
+      "id": "73738269-b7d8-406c-81c9-f7b19ef491f1",
+      "name": "Carlos Gomez",
+      "avatarColor": "#61dafb"
+    },
+    {
+      "id": "32edd4c4-e97b-48ee-be75-825bff40c03e",
+      "name": "Diana Park",
+      "avatarColor": "#e6a817"
+    },
+    {
+      "id": "935ff8cc-ee95-4916-984b-4974f114a6e3",
+      "name": "Tom Watson",
+      "avatarColor": "#6cc24a"
+    },
+    {
+      "id": "3d44d19c-8de4-48d9-96c1-37ec83bec6b2",
+      "name": "Priya Kumar",
+      "avatarColor": "#ab47bc"
+    },
+    {
+      "id": "75118900-52a1-4dc1-b346-cd79507ae6d7",
+      "name": "Sarah O'Connor",
+      "avatarColor": "#f57c00"
+    },
+    {
+      "id": "b516b24d-715d-440f-a5b3-28af71bbeb0a",
+      "name": "Ed Williams",
+      "avatarColor": "#0077b6"
+    }
+  ]
+}

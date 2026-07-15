@@ -27,6 +27,8 @@
     .btn-primary:hover { background: #0065ff; }
     .btn-secondary { background: #ebecf0; color: #172b4d; }
     .btn-secondary:hover { background: #dfe1e6; }
+    .btn-ghost { background: transparent; color: #172b4d; border: 2px solid #dfe1e6; }
+    .btn-ghost:hover { background: #f4f5f7; }
     .btn-danger { background: #de350b; color: #fff; }
     .btn-danger:hover { background: #ff5630; }
     .btn-sm { padding: 6px 14px; font-size: 13px; }
@@ -91,6 +93,22 @@
     .form-error { color: #de350b; font-size: 13px; margin-top: 4px; }
     .form-buttons { display: flex; gap: 8px; margin-top: 20px; }
 
+    .avatar-dot {
+      display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+      margin-right: 6px; vertical-align: middle; flex-shrink: 0;
+    }
+    .person-name-with-dot { display: flex; align-items: center; gap: 6px; }
+    .people-list { list-style: none; }
+    .person-item {
+      background: #fff; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 1px 1px rgba(9,30,66,.13); transition: box-shadow .15s;
+    }
+    .person-item:hover { box-shadow: 0 2px 4px rgba(9,30,66,.2); }
+    .person-item .avatar-dot { width: 32px; height: 32px; }
+    .person-item-name { font-weight: 600; font-size: 15px; }
+    .person-item-role { font-size: 13px; color: #5e6c84; }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -102,8 +120,34 @@
       <div class="toolbar">
         <input type="text" id="searchInput" placeholder="Search projects by name or technology...">
         <button class="btn btn-primary" id="addBtn">Add Project</button>
+        <button class="btn btn-ghost" id="peopleNavBtn">People</button>
       </div>
       <ul class="project-list" id="projectList"></ul>
+    </div>
+
+    <div id="peopleListView" class="hidden">
+      <div class="toolbar">
+        <h2 style="flex:1;font-size:20px;">People</h2>
+        <button class="btn btn-primary" id="addPersonBtn">Add Person</button>
+        <button class="btn btn-secondary" id="backToProjectsBtn">Back to Projects</button>
+      </div>
+      <ul class="people-list" id="peopleList"></ul>
+    </div>
+
+    <div id="personDetailView" class="panel hidden">
+      <div class="panel-header">
+        <h2 id="personDetailName"></h2>
+        <button class="btn btn-secondary btn-sm" id="editPersonBtn">Edit</button>
+        <button class="btn btn-secondary btn-sm" id="closePersonDetailBtn">Back</button>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Avatar Color</div>
+        <div class="detail-value" id="personDetailColor"></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Projects</div>
+        <div id="personDetailProjects"></div>
+      </div>
     </div>
 
     <div id="detailView" class="panel hidden">
@@ -157,8 +201,10 @@
         <label>Team Members</label>
         <div id="teamMembersContainer">
           <div class="form-row">
-            <input type="text" class="member-name" placeholder="Name">
-            <input type="text" class="member-role" placeholder="Role">
+            <select class="member-person" style="flex:1;padding:10px 12px;border:2px solid #dfe1e6;border-radius:6px;font-size:14px;">
+              <option value="">Select person...</option>
+            </select>
+            <input type="text" class="member-role" placeholder="Role" style="flex:1;">
             <button class="btn btn-danger btn-sm remove-member-btn" type="button">&times;</button>
           </div>
         </div>
@@ -170,23 +216,117 @@
         <button class="btn btn-secondary" id="formCancelBtn">Cancel</button>
       </div>
     </div>
+
+    <div id="personFormView" class="panel hidden">
+      <h2 id="personFormTitle">Add Person</h2>
+      <div class="form-field">
+        <label for="personFormName">Name *</label>
+        <input type="text" id="personFormName">
+      </div>
+      <div class="form-field">
+        <label for="personFormColor">Avatar Color</label>
+        <input type="text" id="personFormColor" placeholder="e.g. #e34c26">
+      </div>
+      <div class="form-error" id="personFormError"></div>
+      <div class="form-buttons">
+        <button class="btn btn-primary" id="personFormSubmitBtn">Save</button>
+        <button class="btn btn-secondary" id="personFormCancelBtn">Cancel</button>
+      </div>
+    </div>
   </div>
 
   <script>
     let projects = [];
+    let people = [];
     let currentProjectId = null;
     let editingId = null;
+    let currentPersonId = null;
+    let editingPersonId = null;
 
     const listView = document.getElementById('listView');
+    const peopleListView = document.getElementById('peopleListView');
+    const personDetailView = document.getElementById('personDetailView');
+    const personFormView = document.getElementById('personFormView');
     const detailView = document.getElementById('detailView');
     const formView = document.getElementById('formView');
     const projectList = document.getElementById('projectList');
+    const peopleList = document.getElementById('peopleList');
     const searchInput = document.getElementById('searchInput');
 
     async function fetchProjects() {
       const res = await fetch('/api/projects');
       const data = await res.json();
       projects = data.projects;
+    }
+
+    async function fetchPeople() {
+      const res = await fetch('/api/people');
+      const data = await res.json();
+      people = data.people;
+    }
+
+    function populatePersonSelects(selectedId) {
+      const selects = document.querySelectorAll('.member-person');
+      selects.forEach(sel => {
+        const currentVal = sel.value;
+        sel.innerHTML = '<option value="">Select person...</option>' +
+          people.map(p => `<option value="${p.id}" ${(selectedId && p.id === selectedId) ? 'selected' : ''}>${p.name}</option>`).join('');
+        if (selectedId && currentVal) sel.value = currentVal;
+      });
+    }
+
+    function renderPeopleList(filtered) {
+      const items = filtered || people;
+      if (people.length === 0) {
+        peopleList.innerHTML = '<div class="empty-state">No people yet — add one!</div>';
+        return;
+      }
+      peopleList.innerHTML = items.map(p => `
+        <li class="person-item" data-person-id="${p.id}">
+          <span class="avatar-dot" style="background:${escapeHtml(p.avatarColor)}"></span>
+          <span class="person-item-name">${escapeHtml(p.name)}</span>
+        </li>
+      `).join('');
+    }
+
+    function showPersonDetail(id) {
+      currentPersonId = id;
+      const p = people.find(pr => pr.id === id);
+      if (!p) return;
+
+      document.getElementById('personDetailName').innerHTML = `<span class="avatar-dot" style="background:${escapeHtml(p.avatarColor)}"></span> ${escapeHtml(p.name)}`;
+
+      const colorEl = document.getElementById('personDetailColor');
+      colorEl.innerHTML = `<span class="avatar-dot" style="background:${escapeHtml(p.avatarColor)};width:24px;height:24px;"></span> <code>${escapeHtml(p.avatarColor)}</code>`;
+
+      const projectEl = document.getElementById('personDetailProjects');
+      const assigned = projects.filter(pr => pr.team && pr.team.some(m => m.personId === id));
+      if (assigned.length > 0) {
+        let html = '<table class="team-table"><thead><tr><th>Project</th><th>Role</th></tr></thead><tbody>';
+        html += assigned.map(pr => {
+          const assignment = pr.team.find(m => m.personId === id);
+          return `<tr><td>${escapeHtml(pr.name)}</td><td>${escapeHtml(assignment ? assignment.role : '')}</td></tr>`;
+        }).join('');
+        html += '</tbody></table>';
+        projectEl.innerHTML = html;
+      } else {
+        projectEl.innerHTML = '<span style="color:#5e6c84;">(no projects assigned)</span>';
+      }
+
+      peopleListView.classList.add('hidden');
+      personDetailView.classList.remove('hidden');
+    }
+
+    function showPeopleList() {
+      currentPersonId = null;
+      currentProjectId = null;
+      personDetailView.classList.add('hidden');
+      personFormView.classList.add('hidden');
+      detailView.classList.add('hidden');
+      formView.classList.add('hidden');
+      listView.classList.add('hidden');
+      peopleListView.classList.remove('hidden');
+      renderPeopleList();
     }
 
     function statusBadge(status) {
@@ -221,6 +361,60 @@
       return div.innerHTML;
     }
 
+    function startAddPerson() {
+      editingPersonId = null;
+      document.getElementById('personFormTitle').textContent = 'Add Person';
+      document.getElementById('personFormName').value = '';
+      document.getElementById('personFormColor').value = '';
+      document.getElementById('personFormError').textContent = '';
+      peopleListView.classList.add('hidden');
+      personDetailView.classList.add('hidden');
+      personFormView.classList.remove('hidden');
+    }
+
+    function cancelPersonForm() {
+      personFormView.classList.add('hidden');
+      if (editingPersonId) {
+        showPersonDetail(editingPersonId);
+      } else {
+        peopleListView.classList.remove('hidden');
+      }
+      editingPersonId = null;
+    }
+
+    async function submitPersonForm() {
+      const name = document.getElementById('personFormName').value.trim();
+      const color = document.getElementById('personFormColor').value.trim() || null;
+      const errorEl = document.getElementById('personFormError');
+      errorEl.textContent = '';
+
+      if (!name) { errorEl.textContent = 'Name is required'; return; }
+
+      const isEdit = editingPersonId !== null;
+      const url = isEdit ? `/api/people/${editingPersonId}` : '/api/people';
+      const method = isEdit ? 'PUT' : 'POST';
+      const body = { name };
+      if (color) body.avatarColor = color;
+
+      try {
+        const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const result = await res.json();
+        if (!res.ok) { errorEl.textContent = result.error || 'An error occurred'; return; }
+
+        await fetchPeople();
+        personFormView.classList.add('hidden');
+        if (isEdit) {
+          showPersonDetail(editingPersonId);
+        } else {
+          peopleListView.classList.remove('hidden');
+        }
+        renderPeopleList();
+        editingPersonId = null;
+      } catch {
+        errorEl.textContent = 'Failed to save person';
+      }
+    }
+
     searchInput.addEventListener('input', () => {
       const q = searchInput.value.toLowerCase().trim();
       if (!q) {
@@ -230,7 +424,7 @@
       const filtered = projects.filter(p =>
         p.name.toLowerCase().includes(q) ||
         (p.techStack || []).some(t => t.toLowerCase().includes(q)) ||
-        (p.team || []).some(m => m.name.toLowerCase().includes(q))
+        (p.team || []).some(m => (m.person && m.person.name.toLowerCase().includes(q)) || (m.name && m.name.toLowerCase().includes(q)))
       );
       renderList(filtered);
     });
@@ -263,7 +457,11 @@
       const teamEl = document.getElementById('detailTeam');
       if (p.team && p.team.length > 0) {
         let html = '<table class="team-table"><thead><tr><th>Name</th><th>Role</th></tr></thead><tbody>';
-        html += p.team.map(m => `<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.role)}</td></tr>`).join('');
+        html += p.team.map(m => {
+          const name = (m.person && m.person.name) || m.name || 'Unknown';
+          const color = (m.person && m.person.avatarColor) || '#999';
+          return `<tr><td><span class="avatar-dot" style="background:${color}"></span>${escapeHtml(name)}</td><td>${escapeHtml(m.role)}</td></tr>`;
+        }).join('');
         html += '</tbody></table>';
         teamEl.innerHTML = html;
       } else {
@@ -288,6 +486,41 @@
     document.getElementById('addBtn').addEventListener('click', startAdd);
     document.getElementById('formCancelBtn').addEventListener('click', cancelForm);
 
+    document.getElementById('peopleNavBtn').addEventListener('click', showPeopleList);
+    document.getElementById('backToProjectsBtn').addEventListener('click', () => {
+      personDetailView.classList.add('hidden');
+      personFormView.classList.add('hidden');
+      peopleListView.classList.add('hidden');
+      listView.classList.remove('hidden');
+      renderList();
+    });
+    document.getElementById('closePersonDetailBtn').addEventListener('click', () => {
+      currentPersonId = null;
+      personDetailView.classList.add('hidden');
+      peopleListView.classList.remove('hidden');
+    });
+    document.getElementById('editPersonBtn').addEventListener('click', () => {
+      if (currentPersonId) {
+        editingPersonId = currentPersonId;
+        const p = people.find(pr => pr.id === currentPersonId);
+        if (!p) return;
+        document.getElementById('personFormTitle').textContent = 'Edit Person';
+        document.getElementById('personFormName').value = p.name;
+        document.getElementById('personFormColor').value = p.avatarColor || '';
+        document.getElementById('personFormError').textContent = '';
+        personDetailView.classList.add('hidden');
+        personFormView.classList.remove('hidden');
+      }
+    });
+    document.getElementById('addPersonBtn').addEventListener('click', startAddPerson);
+    document.getElementById('personFormSubmitBtn').addEventListener('click', submitPersonForm);
+    document.getElementById('personFormCancelBtn').addEventListener('click', cancelPersonForm);
+
+    peopleList.addEventListener('click', (e) => {
+      const li = e.target.closest('.person-item');
+      if (li) showPersonDetail(li.dataset.personId);
+    });
+
     function startAdd() {
       editingId = null;
       document.getElementById('formTitle').textContent = 'Add Project';
@@ -296,10 +529,13 @@
       document.getElementById('formStatus').value = 'idea';
       document.getElementById('formTechStack').value = '';
       document.getElementById('formError').textContent = '';
-      resetTeamMembers();
       listView.classList.add('hidden');
       detailView.classList.add('hidden');
       formView.classList.remove('hidden');
+      fetchPeople().then(() => {
+        resetTeamMembers();
+        populatePersonSelects();
+      });
     }
 
     function startEdit(id) {
@@ -314,17 +550,19 @@
       document.getElementById('formTechStack').value = (p.techStack || []).join(', ');
       document.getElementById('formError').textContent = '';
 
-      const container = document.getElementById('teamMembersContainer');
-      container.innerHTML = '';
-      if (p.team && p.team.length > 0) {
-        p.team.forEach(m => addTeamMemberRow(m.name, m.role));
-      } else {
-        addTeamMemberRow('', '');
-      }
-
       listView.classList.add('hidden');
       detailView.classList.add('hidden');
       formView.classList.remove('hidden');
+
+      fetchPeople().then(() => {
+        const container = document.getElementById('teamMembersContainer');
+        container.innerHTML = '';
+        if (p.team && p.team.length > 0) {
+          p.team.forEach(m => addTeamMemberRow(m.personId, m.role));
+        } else {
+          addTeamMemberRow('', '');
+        }
+      });
     }
 
     function cancelForm() {
@@ -344,13 +582,15 @@
       addTeamMemberRow('', '');
     }
 
-    function addTeamMemberRow(name, role) {
+    function addTeamMemberRow(personId, role) {
       const container = document.getElementById('teamMembersContainer');
       const row = document.createElement('div');
       row.className = 'form-row';
+      const optionsHtml = '<option value="">Select person...</option>' +
+        people.map(p => `<option value="${p.id}" ${p.id === personId ? 'selected' : ''}>${p.name}</option>`).join('');
       row.innerHTML = `
-        <input type="text" class="member-name" placeholder="Name" value="${escapeHtml(name || '')}">
-        <input type="text" class="member-role" placeholder="Role" value="${escapeHtml(role || '')}">
+        <select class="member-person" style="flex:1;padding:10px 12px;border:2px solid #dfe1e6;border-radius:6px;font-size:14px;">${optionsHtml}</select>
+        <input type="text" class="member-role" placeholder="Role" value="${escapeHtml(role || '')}" style="flex:1;">
         <button class="btn btn-danger btn-sm remove-member-btn" type="button">&times;</button>
       `;
       container.appendChild(row);
@@ -381,9 +621,9 @@
       const memberRows = document.querySelectorAll('#teamMembersContainer .form-row');
       const team = [];
       memberRows.forEach(row => {
-        const n = row.querySelector('.member-name').value.trim();
+        const pid = row.querySelector('.member-person').value;
         const r = row.querySelector('.member-role').value.trim();
-        if (n && r) team.push({ name: n, role: r });
+        if (pid && r) team.push({ personId: pid, role: r });
       });
 
       return { name, businessCase: businessCase || null, status, techStack, team };
@@ -432,7 +672,7 @@
     }
 
     async function init() {
-      await fetchProjects();
+      await Promise.all([fetchProjects(), fetchPeople()]);
       renderList();
     }
 
